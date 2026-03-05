@@ -6,6 +6,7 @@ from utils.embedding import get_gemini_embedding
 from utils.database import save_embedding_pg, save_metadata_pg
 from utils.qc import qc_score
 from utils.download import download_video_from_url, VideoDownloadError
+from utils.automations import notify_qc_result
 
 
 # Page Config
@@ -23,6 +24,9 @@ def process_video(video_path: str, video_name: str):
     metadata = extract_video_metadata(video_path, video_name)
     qc = qc_score(metadata)
     metadata.update(qc)
+
+    # Notify n8n -> Slack for REJECT or MANUAL_REVIEW
+    notify_qc_result(video_name, metadata, qc)
 
     st.session_state.session_metadata[video_name] = metadata
 
@@ -71,7 +75,7 @@ with tab_upload:
                     process_video(video_path, video_file.name)
 
                 except Exception as e:
-                    st.error(f"❌ Error processing {video_file.name}: {e}")
+                    st.error(f"Error processing {video_file.name}: {e}")
 
             progress.progress((i + 1) / total)
 
@@ -105,10 +109,10 @@ with tab_url:
             st.success("Video downloaded and processed successfully!")
 
         except VideoDownloadError as e:
-            st.error(f"❌ Download error: {e}")
+            st.error(f"Download error: {e}")
 
         except Exception as e:
-            st.error(f"❌ Processing error: {e}")
+            st.error(f"Processing error: {e}")
 
 
 # =========================
@@ -165,7 +169,7 @@ if st.session_state.session_metadata:
                     st.warning(f"Skipped {name} due to embedding issue.")
 
             except Exception as e:
-                st.error(f"❌ Error storing {name}: {e}")
+                st.error(f"Error storing {name}: {e}")
 
 
 # =========================
@@ -207,7 +211,7 @@ if st.session_state.session_metadata:
                         )
 
                 except Exception as e:
-                    st.error(f"❌ Error storing {video_name}: {e}")
+                    st.error(f"Error storing {video_name}: {e}")
 
             progress.progress((i + 1) / total)
 
