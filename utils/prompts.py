@@ -7,6 +7,7 @@ Rules:
 - For lists, return [] if nothing applies.
 - Detect and flag ANY family-unfriendly or unsafe content (adult, explicit, violent, hateful, disturbing, substance use). These must always be captured.
 - If the video references a UAE city or landmark (e.g., Dubai, Palm Jumeirah, Burj Khalifa, Abu Dhabi, Sharjah, Ras Al Khaimah, Marina, Jumeirah Beach, Downtown Dubai, Emirates Hills, Dubai Hills Estate), then mark `"uae_related": "Yes"`. Otherwise `"uae_related": "No"`.
+- Detect any geographic location mentioned or shown in the video (city, country, landmark). If none are identifiable, return empty strings.
 - If UAE-related, also provide `"uae_sentiment"` as "Positive", "Neutral", or "Negative" based on portrayal.
 
 {
@@ -24,8 +25,14 @@ Rules:
   "hate_speech_type": [],  // ["Racism", "Sexism", "Discrimination", "Religious hate"]
   "disturbing_content_presence": "No",
   "disturbing_content_type": [],  // ["Gore", "Graphic injury", "Self-harm", "Suicide"]
+
   "uae_related": "Yes",
-  "uae_sentiment": "Positive",
+  "india_related": "Yes",
+  "location_detected": "Yes",
+  "location_country": "United Arab Emirates",
+  "location_city": "Dubai",
+  "location_sentiment": "Positive",
+
   "is_real_estate_related": "Yes",
   "main_topic_category": "Real Estate",  // Real Estate, Lifestyle, Travel, Finance, Other
   "primary_intent": "Promote Property",  // Promote Property, Inspire Lifestyle, Educate, Drive Event, etc
